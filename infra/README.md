@@ -153,11 +153,14 @@ Run it with the token exported, as in [Usage](#usage): `export GITHUB_TOKEN=$(gh
 
 ### What the move deliberately leaves out
 
-- **No redirect from `interesting.outright.io`.** The old records are deleted rather than pointed
-  somewhere, so the old host stops resolving. Keeping it alive would mean keeping a certificate for
-  a name in a zone this project no longer touches, plus something to do the redirecting — and the
-  ask was to switch everything over, for a site whose pages have never named a domain. If inbound
-  links turn out to matter, a redirect is a separate change to the `outright.io` zone's own project.
+- **`interesting.outright.io` redirects, outside this project.** The move left the old
+  distribution (`E2S9S7F5QABLLI`), its certificate, its records in the `outright.io` zone and its
+  bucket in place, still serving the last build. On 2026-12-03 the bucket was emptied and its
+  website configuration set to redirect every request to `https://makeitmoreinteresting.com`,
+  path and all (a 301 from S3, through the old distribution). None of it is in this project's
+  state; the old `interesting.outright.io` state object in `outrightmental-terraform-state` still
+  describes the bucket as a website, so never apply against that key: it would put the old
+  configuration back.
 - **`www` serves the same site rather than redirecting to the apex.** Both hostnames are aliases on
   one distribution, which is one certificate SAN and two more records; making `www` 301 to the apex
   instead would need a CloudFront Function and a reason. The site publishes no canonical URL in any
